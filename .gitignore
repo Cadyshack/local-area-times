@@ -45,3 +45,5 @@ terraform.rc
 
 # Claude Code local settings (personal overrides, not shared with team)
 .claude/settings.local.json
+
+.vscode/settings.json
