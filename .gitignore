@@ -47,3 +47,7 @@ terraform.rc
 .claude/settings.local.json
 
 .vscode/settings.json
+
+.DS_Store
+docs/*
+CLAUDE.md
