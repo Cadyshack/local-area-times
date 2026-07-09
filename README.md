@@ -1,6 +1,30 @@
 # Local Area Times
 
-AWS infrastructure using Terraform as IaC
+## Introduction
+
+The Local Area Times, your area's finest newspaper, has recently launched a new Community News feature of its website. Local residents of your area can now upload photos of local events, along with a headline description. The image and headline will become part of the Community News page of the Local Area Times web site, running on an Amazon EC2-based web server. A simplified architecture diagram is provided below.
+
+The current implementation is merely a proof-of-concept. This prototype system is functional, but was created as a demonstration only, without considering security best practices. Current security permissions are overbroad, exposing the Local Area Times to security threats.
+
+You are the Security Engineer at The Local Area Times. You have been tasked with bringing this AWS-based solution into compliance with appropriate security controls. We are counting on you to defend this system from threats, both known and unknown. Good luck.
+
+## Summary
+
+In this project, you will apply the necessary security controls to this AWS solution. Follow the steps on the Instructions page to accomplish the following key goals:
+
+1. Apply appropriate firewall controls to the Amazon VPC that includes the Local Area Times webserver to permit inbound web traffic only, and outbound responses to that traffic only.
+
+2. Create an Identity and Access Management implementation that provides appropriate levels of control for the staff at Local Area Times, including the IT team, and Managers.
+
+3. Configure policy settings on the serverless components of the Community News solution, including SQS and Lambda resources, granting the minimum necessary permissions to allow the solution to function.
+
+4. Verify that the solution continues to function after hardening security settings.
+
+5. Enable Virtual Private Network connectivity to the headquarters router from the AWS solution, to allow private administration of web servers in the future.
+
+## Project Architecture
+
+![Project Architecture](assets/aws-2025-horizontal-framework.jpeg)
 
 ## Known issues
 
