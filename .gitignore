@@ -42,3 +42,11 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Claude Code local settings (personal overrides, not shared with team)
+.claude/settings.local.json
+
+.vscode/settings.json
+
+.DS_Store
+CLAUDE.md
