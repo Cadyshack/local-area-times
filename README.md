@@ -43,3 +43,11 @@ This is worked around in `ec2.tf` via `aws_vpc_security_group_ingress_rule.efs_n
 which explicitly grants the new SG access to the EFS mount target. This is a gap in
 the course-provided infrastructure, not something that should have been necessary —
 if you regenerate or reset the Udacity lab, check whether this is still needed.
+
+### IAM Users created in none secure manner
+
+The industry best practice for creating IAM users would be to use identity federation with temporary, auto-expiring credentials via an AWS role.
+Furthermore, the approach I took reveals the security credentials of the users in plaintext in the state file. One approach to mitigate this issue
+would have been to encrypt the output using a PGP key so that even though it round-trips through state, it's encrypted at rest where only the intended recipient can decrypt it.
+Both these techniques were skipped because it was outside the scope of this course, and the whole infrastructure is running in a sandbox environment with limited budget associated to it.
+The risk are not high in this case, but in a production environment, this would be an unacceptable security breach.
