@@ -1,5 +1,7 @@
 # Local Area Times
 
+> **Status:** Complete. All hardening steps below were implemented and verified against the live AWS lab environment. The lab has since been torn down (it ran in a time-boxed Udacity sandbox account), so the infrastructure is no longer live — this repo is kept as a portfolio reference for the Terraform implementation.
+
 ## Introduction
 
 The Local Area Times, your area's finest newspaper, has recently launched a new Community News feature of its website. Local residents of your area can now upload photos of local events, along with a headline description. The image and headline will become part of the Community News page of the Local Area Times web site, running on an Amazon EC2-based web server. A simplified architecture diagram is provided below.
@@ -26,6 +28,43 @@ In this project, you will apply the necessary security controls to this AWS solu
 
 ![Project Architecture](assets/aws-2025-horizontal-framework.jpeg)
 
+## What this implements
+
+Each goal from the Summary above maps to concrete Terraform resources in this repo:
+
+| Goal | Implementation |
+| --- | --- |
+| 1. Firewall controls (inbound web traffic only) | [network_acl.tf](network_acl.tf) — NACL allowing inbound/outbound HTTP(S) only, associated to the public subnet; [ec2.tf](ec2.tf) — `web-sg-main` security group scoped to ports 80/443 inbound |
+| 2. IAM for IT team and Managers | [iam.tf](iam.tf) — `Cloud-Technician-1/2` (full S3/EC2/SQS/Lambda access via `Cloud-Technician-Policy`, grouped under `Local-Area-Times-Tech-Team`) and `Editor-1`/`Manager-1` (read-only access via `Management-Policy`) |
+| 3. Least-privilege SQS/Lambda policies | [iam.tf](iam.tf) — `LocalAreaTimesNewsUpdaterFunctionPolicy`, scoped to only the specific SQS queue, S3 bucket, and EFS filesystem the Lambda needs |
+| 4. Solution continues to function post-hardening | Verified manually against the live lab (see [Known issues](#known-issues) for the one gap found and fixed along the way) |
+| 5. VPN connectivity to HQ router | [vpn.tf](vpn.tf) — Virtual Private Gateway, Customer Gateway, and static-routed Site-to-Site VPN connection |
+
+## Repository structure
+
+| File | Purpose |
+| --- | --- |
+| [main.tf](main.tf) | Terraform/provider configuration and S3 remote state backend |
+| [ec2.tf](ec2.tf) | Web server EC2 instance (imported from the CloudFormation-created instance) and its security group |
+| [network_acl.tf](network_acl.tf) | Network ACL restricting the public subnet to HTTP/HTTPS traffic |
+| [iam.tf](iam.tf) | IAM users, groups, and least-privilege policies for staff and the Lambda execution role |
+| [vpn.tf](vpn.tf) | Site-to-Site VPN gateway, customer gateway, and connection |
+| [docs/Local_Area_Times.docx](docs/Local_Area_Times.docx) | Project write-up with screenshots of the various security implementations from AWS Console |
+
+Note: the VPC, subnet, SQS queue, Lambda function, and EFS filesystem were provisioned by a Udacity-managed CloudFormation stack and are referenced from Terraform by hardcoded ID rather than owned as `resource` blocks — only the pieces above are actual Terraform-managed resources.
+
+## Usage
+
+```bash
+terraform init      # configures the S3 backend and providers
+terraform plan       # preview changes
+terraform apply      # apply changes
+terraform validate   # validate configuration
+terraform fmt         # format .tf files
+```
+
+Requires the AWS provider (`~> 6.0`, see [main.tf](main.tf)) and credentials for the target AWS account. As noted above, the account this was built against has since been decommissioned, so `plan`/`apply` will not succeed against it without pointing at an equivalent environment.
+
 ## Known issues
 
 ### EFS mount target security group is scoped to the original instance SG
@@ -51,3 +90,7 @@ Furthermore, the approach I took reveals the security credentials of the users i
 would have been to encrypt the output using a PGP key so that even though it round-trips through state, it's encrypted at rest where only the intended recipient can decrypt it.
 Both these techniques were skipped because it was outside the scope of this course, and the whole infrastructure is running in a sandbox environment with limited budget associated to it.
 The risk are not high in this case, but in a production environment, this would be an unacceptable security breach.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

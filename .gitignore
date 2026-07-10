@@ -49,5 +49,4 @@ terraform.rc
 .vscode/settings.json
 
 .DS_Store
-docs/*
 CLAUDE.md
